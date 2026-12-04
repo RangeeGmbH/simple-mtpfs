@@ -15,8 +15,7 @@ diff --git a/src/simple-mtpfs-tmp-files-pool.cpp b/src/simple-mtpfs-tmp-files-po
      m_pool()
  {
  }
-@@ -57,9 +57,11 @@ std::string TmpFilesPool::makeTmpPath(const std::string &path_device) const
- }
+@@ -58,9 +58,11 @@ std::string TmpFilesPool::makeTmpPath(const std::string &path_device) const
  
  bool TmpFilesPool::createTmpDir()
  {
@@ -30,6 +29,7 @@ diff --git a/src/simple-mtpfs-tmp-files-pool.cpp b/src/simple-mtpfs-tmp-files-po
 +    return !m_tmp_dir.empty();
  }
  
+ bool TmpFilesPool::removeTmpDir()
 diff --git a/src/simple-mtpfs-util.cpp b/src/simple-mtpfs-util.cpp
 --- a/src/simple-mtpfs-util.cpp
 +++ b/src/simple-mtpfs-util.cpp
