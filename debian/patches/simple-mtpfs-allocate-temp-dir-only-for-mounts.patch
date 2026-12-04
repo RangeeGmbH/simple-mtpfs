@@ -1,0 +1,52 @@
+Description: Allocate the temporary file pool only when mounting
+ Listing devices does not use the mount cache. Allocate it in createTmpDir()
+ instead of the pool constructor so list invocations never create it.
+Forwarded: no
+
+diff --git a/src/simple-mtpfs-tmp-files-pool.cpp b/src/simple-mtpfs-tmp-files-pool.cpp
+--- a/src/simple-mtpfs-tmp-files-pool.cpp
++++ b/src/simple-mtpfs-tmp-files-pool.cpp
+@@ -23,7 +23,7 @@
+ #include "simple-mtpfs-util.h"
+ 
+ TmpFilesPool::TmpFilesPool():
+-    m_tmp_dir(smtpfs_get_tmpdir()),
++    m_tmp_dir(),
+     m_pool()
+ {
+ }
+@@ -57,9 +57,11 @@ std::string TmpFilesPool::makeTmpPath(const std::string &path_device) const
+ }
+ 
+ bool TmpFilesPool::createTmpDir()
+ {
+-    if (removeTmpDir())
+-        return smtpfs_create_dir(m_tmp_dir);
+-    return false;
++    if (!m_tmp_dir.empty() && !removeTmpDir())
++        return false;
++
++    m_tmp_dir = smtpfs_get_tmpdir();
++    return !m_tmp_dir.empty();
+ }
+ 
+diff --git a/src/simple-mtpfs-util.cpp b/src/simple-mtpfs-util.cpp
+--- a/src/simple-mtpfs-util.cpp
++++ b/src/simple-mtpfs-util.cpp
+@@ -115,11 +115,12 @@ std::string smtpfs_get_tmpdir()
+         tmp_dir = smtpfs_realpath(c_tmp);
+     }
+ 
++    if (tmp_dir.empty())
++        return {};
++
+     tmp_dir += "/simple-mtpfs-XXXXXX";
+-    char *c_tmp_dir = ::mkdtemp(::strdup(tmp_dir.c_str()));
+-
+-    tmp_dir.assign(c_tmp_dir);
+-    ::free(static_cast<void*>(c_tmp_dir));
++    if (!::mkdtemp(&tmp_dir[0]))
++        return {};
+ 
+     return tmp_dir;
+ }
